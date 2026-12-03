@@ -32,7 +32,7 @@ export const facts = [
   { label: 'Previously', value: 'Senior Frontend Software Developer, Ford Motor Company (2016–2026)' },
   { label: 'Focus', value: 'Design systems, React component libraries, WCAG 2.2' },
   { label: 'Based', value: 'Chelmsford, Essex. Hybrid across London & Essex' },
-  { label: 'Status', value: 'Open to permanent frontend roles', live: true },
+  { label: 'Status', value: 'Open to permanent, contract and freelance frontend work', live: true },
 ] as const;
 
 export type CapabilityCategory = 'frontend' | 'systems' | 'quality' | 'delivery';
