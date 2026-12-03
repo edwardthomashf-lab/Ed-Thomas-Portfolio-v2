@@ -5,7 +5,8 @@ import ProjectMedia from './ProjectMedia.astro';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
-// Ford leads; the client sites stack beside it at the same height. Each
+// Ford leads; the client sites and the internal tooling stack beside it at
+// the same height. Each
 // client row is laid out on its <li> with the title as the button (its hit
 // area stretched over the row): Safari can't lay out a <button> as a grid, so
 // a button-wrapped row collapses the thumbnail to nothing there.
@@ -15,13 +16,13 @@ const [lead, ...clients] = projects;
 <section id="work" class="work" aria-labelledby="work-title">
   <div class="section-head" data-speed="1.05">
     <p class="label">( Work )</p>
-    <h2 id="work-title" class="section-head__title">Selected live sites</h2>
+    <h2 id="work-title" class="section-head__title">Selected work</h2>
     <p class="label section-head__count">Index {pad(1)}–{pad(projects.length)}</p>
   </div>
 
   <div class="work-index" data-work>
     <canvas class="work-index__gl" data-work-gl aria-hidden="true"></canvas>
-    <ol class="work-index__list">
+    <ol class="work-index__list" style={`--rows:${clients.length}`}>
       <li class="lead">
         <button
           type="button"
@@ -138,7 +139,7 @@ const [lead, ...clients] = projects;
     }
   }
 
-  // The index: Ford across half the width, the three client sites stacked
+  // The index: Ford across half the width, the other entries stacked
   // in the other half so together they stand exactly as tall as Ford.
   .work-index {
     position: relative;
@@ -162,9 +163,9 @@ const [lead, ...clients] = projects;
     row-gap: 0;
 
     @include from($desktop) {
-      // Ford spans all three rows; with nothing else setting their height the
-      // rows split its height three ways.
-      grid-template-rows: repeat(3, minmax(0, 1fr));
+      // Ford spans every row; with nothing else setting their height the
+      // rows split its height evenly.
+      grid-template-rows: repeat(var(--rows), minmax(0, 1fr));
     }
   }
 
@@ -178,7 +179,7 @@ const [lead, ...clients] = projects;
 
     @include from($desktop) {
       grid-column: 1 / span 2;
-      grid-row: 1 / span 3;
+      grid-row: 1 / span var(--rows);
       margin-bottom: 0;
     }
   }
@@ -221,6 +222,12 @@ const [lead, ...clients] = projects;
     @include below($tablet) {
       grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
       gap: 14px;
+    }
+
+    // Four rows share Ford's height, so keep the screenshots small enough to
+    // stay close to their own shape rather than thin strips.
+    @include from($desktop) {
+      grid-template-columns: minmax(0, 0.58fr) minmax(0, 1fr);
     }
 
     @include from($desktop) {

@@ -45,8 +45,11 @@ export function initAbout(): void {
     if (!statement) return;
     const top = inkTop - currentScroll();
     if (top + inkHeight < -vh || top > vh * 2) return;
-    // 0 as the statement's top reaches 85% of the screen, 1 as its bottom passes 45%.
-    const p = (vh * 0.85 - top) / (inkHeight + vh * 0.4);
+    // 0 as the statement's top comes 40px above 85% of the screen; fully
+    // inked (every word and picture) by the time its bottom edge is in view.
+    const start = vh * 0.85 + 40;
+    const end = vh - inkHeight;
+    const p = (start - top) / Math.max(start - end, vh * 0.25);
     const lit = p * pieces.length * 1.08;
     pieces.forEach((el, i) => {
       const v = Math.max(0, Math.min(1, lit - i));

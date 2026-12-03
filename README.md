@@ -1,73 +1,86 @@
-# Edward Thomas — Portfolio v2
+# Edward Thomas · Portfolio
 
-A one-page, Swiss-index portfolio: giant name, a numbered work index, a short
-about, and a contact footer. Built with Astro (static), TypeScript and SCSS.
+**Live site: [edwardthomas.dev](https://edwardthomas.dev)**
 
-## Run it
+[![Edward Thomas, Senior Frontend Engineer](public/og.png)](https://edwardthomas.dev)
+
+I'm a senior frontend engineer. I spent ten years at Ford, most recently owning
+Ford Europe's React component libraries, and I now build sites for clients.
+This repo is the source of my portfolio. If you've come here from the site,
+this page explains how it's put together and which parts are worth reading.
+
+[CV (PDF)](https://edwardthomas.dev/edward-thomas-cv.pdf) ·
+[LinkedIn](https://www.linkedin.com/in/edwardandrewthomas/) ·
+[hello@edwardthomas.dev](mailto:hello@edwardthomas.dev)
+
+## At a glance
+
+- **Stack:** Astro (static output), TypeScript, SCSS, WebGL2, Lenis. No UI framework.
+- **Hosting:** Netlify, deployed from `main`.
+- **Size:** one page, two runtime dependencies (Astro and Lenis). Everything
+  else is hand-written.
+- **Accessibility:** built to WCAG 2.2 AA and checked with axe-core in every
+  theme, with images on and off, and with each project overlay open.
+- **Motion:** every effect can be switched off from the header, and the site
+  follows `prefers-reduced-motion` until you choose otherwise.
+
+## Worth a look
+
+If you only have a few minutes, these are the parts I'd point you to.
+
+| File | What it shows |
+| --- | --- |
+| [`src/scripts/flow/water.ts`](src/scripts/flow/water.ts) | A small WebGL2 renderer that redraws the work thumbnails as water. The DOM keeps control of layout, focus and clicks; the canvas only draws on top. Without WebGL2 it falls back to a CSS highlight. |
+| [`src/scripts/accent.ts`](src/scripts/accent.ts) | The custom theme. Pick any colour and it works out an accent pair and ink colours in OKLCH, solved to 3:1 and 4.5:1 contrast so the page stays readable. |
+| [`src/scripts/picker.ts`](src/scripts/picker.ts) | A colour picker built from scratch so it looks the same in every browser. The colour area is a keyboard slider and the hue strip is a native range input. |
+| [`src/scripts/flow/overlay.ts`](src/scripts/flow/overlay.ts) | Project overlays on a native `<dialog>`. The screenshot morphs into place with a view transition, and focus returns to the card that opened it. |
+| [`src/scripts/motion/ticker.ts`](src/scripts/motion/ticker.ts) | One `requestAnimationFrame` loop that every animation subscribes to, so scroll, parallax and the water stay in step. |
+| [`src/components/Work.astro`](src/components/Work.astro) | The work index: a lead project beside the client sites and internal tooling, at equal total height, using a stretched-link pattern so it lays out the same in Safari. |
+
+## How it's organised
+
+All the copy lives in two TypeScript files, so changing the content never
+means touching a component.
+
+| Path | What |
+| --- | --- |
+| `src/content/site.ts` | Name, facts, about, experience, capabilities and contact details |
+| `src/content/projects.ts` | The work entries: copy, stack, links, screenshots, brand colours, and the internal tools |
+| `src/components/` | Header, Hero, Work, ProjectDialog, About, Contact and StatusBar |
+| `src/styles/_tokens.scss` | Design tokens and the light, dark and custom palettes |
+| `src/styles/global.scss` | Fonts, base styles, reveals, text mode and view transitions |
+| `src/scripts/settings.ts` | Theme, motion and image settings, saved in `localStorage` and applied before first paint |
+| `src/scripts/motion/` | The ticker, Lenis smooth scroll and the `data-speed` parallax |
+| `src/scripts/flow/` | The work index, the water renderer and the project overlay |
+| `src/scripts/about.ts` | The scroll-inked statement, experience card and capabilities marquee |
+| `src/scripts/cursor.ts` | The custom cursor and text glow |
+| `scripts/` | Build helpers: screenshot cropping and the social share image |
+
+## Settings in the header
+
+- **Theme:** light, dark, or any custom colour. Each one swaps CSS tokens on
+  `<html>`, with a circular wipe between them.
+- **Images:** turns screenshots off and shows each project's brand colour instead.
+- **Motion:** turns off smooth scrolling, parallax, the water and the marquee.
+
+## Running it locally
 
 ```sh
 nvm use            # Node 22 (see .nvmrc)
 npm install
 npm run dev        # http://localhost:4321
-npm run build      # astro check + static build into dist/
+npm run build      # type check, then static build into dist/
 npm run preview    # serve dist/ locally
 ```
 
-Deploys to Netlify as-is (`netlify.toml`).
+To replace a screenshot, put a 1440×900 capture in `media-source/` (not
+committed) and run `npm run images`. Astro builds the AVIF and WebP sizes.
 
-## Where things live
+## Contact
 
-| Path | What |
-| --- | --- |
-| `src/content/site.ts` | All copy: name, tagline, facts, about, experience, capabilities, contact |
-| `src/content/projects.ts` | The four live sites: copy, stack, links, screenshot and brand colours |
-| `src/styles/_tokens.scss` | Design tokens and the light / dark / custom palettes |
-| `src/styles/global.scss` | Fonts, base styles, reveals, text mode, motion switch, view transitions |
-| `src/components/` | Header (name + settings), Hero, Work (+ ProjectDialog), About, Contact, StatusBar |
-| `src/scripts/settings.ts` | Theme / Motion / Images settings, persistence and the circular theme wipe |
-| `src/scripts/color.ts` / `picker.ts` | The custom colour picker: hex ↔ HSV maths, colour area, hue strip and hex field |
-| `src/scripts/accent.ts` | Derives the custom theme's accent pair and ink from the picked colour (OKLCH, contrast-solved) |
-| `src/scripts/motion/` | One rAF ticker, Lenis smooth scroll, and the `data-speed` / `data-drift` parallax |
-| `src/scripts/flow/` | The drifting work carousel, its WebGL water + cursor lighting, and the overlay morph |
-| `src/scripts/cursor.ts` | Open line-arrow cursor in the accent colour and the text glow (strength: `--cursor-glow` in `_tokens.scss`) |
-| `src/scripts/about.ts` | Scroll-inked statement, experience cursor card, capabilities marquee (four constant-speed lines, plus category filters that slide each line's matching group to the middle of the screen) |
-| `scripts/images.mjs` | Crops `media-source/*` into the 16:10 screenshots and 4:5 portrait |
+I'm open to permanent, contract and freelance frontend work. Email
+[hello@edwardthomas.dev](mailto:hello@edwardthomas.dev) or find me on
+[LinkedIn](https://www.linkedin.com/in/edwardandrewthomas/).
 
-## Updating screenshots
-
-Drop a new capture (ideally 1440×900) into `media-source/`, then run
-`npm run images`. Astro generates AVIF / WebP sizes at build time.
-
-## Interaction notes
-
-- **Settings** (header): Theme opens a panel with Light, Dark and Custom.
-  Custom shows a built-in picker (no native colour input, so it looks the
-  same in every browser): a saturation/brightness area, a hue strip and a hex
-  field. Any colour is allowed. The area is a keyboard slider (arrows 1%,
-  Shift 10%), the hue strip a native range input.
-  Every option swaps CSS tokens on `<html>`. For a picked colour,
-  `accent.ts` derives a split-complementary accent (emerald hue for
-  near-greys): a mark colour at 3:1 and a text colour at 4.5:1 on the same
-  hue, plus ink and muted ink solved to 4.5:1. The panel shows the result. Choices persist in `localStorage` and are
-  applied by an inline script before first paint.
-- **Images ( N )**: text mode. Screenshots become each project's brand swatch.
-- **Motion ( N )**: also follows `prefers-reduced-motion` until changed.
-- **Work row**: an endless carousel that drifts, rides a wave, can be dragged
-  (page scrolling doesn't move it). With WebGL2 the thumbnails are drawn as water:
-  a constant swell, a bow and colour split when moving fast, and a cursor
-  "lamp" whose reflection and ripples play across the cards. Without WebGL a
-  CSS highlight follows the cursor instead.
-- **Cards** open a native `<dialog>`; the screenshot morphs into the overlay
-  with a shared-element view transition (plain fade as a fallback).
-- **Parallax**: add `data-speed="0.9"` (and optionally `data-drift`,
-  `data-anchor="top"` or `"bottom"`) to any element; `data-parallax-img` slides an image
-  inside its frame.
-- **Motion ( N )** turns off Lenis, parallax, the drift, the water and the
-  marquee; the work row becomes a plain sideways scroller.
-
-## Checks at handover
-
-- `astro check`: 0 errors, 0 warnings
-- Lighthouse (mobile and desktop): 100 / 100 / 100 / 100
-- axe-core (WCAG 2.2 AA + best practice): 0 violations in light, dark and
-  custom themes, with images on and off, and with each project overlay open
+The code is here to read. The copy, photos and project screenshots are mine or
+my clients', so please don't reuse them.

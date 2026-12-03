@@ -3,13 +3,14 @@ import ford from '../assets/work/ford.jpg';
 import hookAndFlanker from '../assets/work/hook-and-flanker.jpg';
 import goodGoing from '../assets/work/good-going.jpg';
 import stayingConnected from '../assets/work/staying-connected.jpg';
+import internalTooling from '../assets/work/internal-tooling.jpg';
 
 export interface Project {
   /** Stable id: used for the dialog id and the view-transition name. */
   id: string;
   title: string;
   /** Who the work is for. Client names are deliberately not shown. */
-  kind: 'Employer' | 'Client';
+  kind: 'Employer' | 'Client' | 'Internal';
   type: string;
   year: string;
   role: string;
@@ -19,10 +20,13 @@ export interface Project {
   summary: string;
   results?: string;
   stack: string[];
-  url: string;
-  displayUrl: string;
+  /** Internal work has no public site, so no link. */
+  url?: string;
+  displayUrl?: string;
   image: ImageMetadata;
   alt: string;
+  /** For internal work: each tool and what it does. */
+  tools?: { name: string; summary: string }[];
   /** Text mode replaces the screenshot with the project's own brand colours. */
   brand: { bg: string; fg: string };
 }
@@ -97,5 +101,33 @@ export const projects: Project[] = [
     image: stayingConnected,
     alt: 'The Staying Connected homepage: “A friendly phone call, at a time that suits you.”',
     brand: { bg: '#022344', fg: '#f4b98a' },
+  },
+  {
+    id: 'internal-tooling',
+    title: 'Internal tooling',
+    kind: 'Internal',
+    type: 'Developer tools',
+    year: '2024–2026',
+    role: 'Designed, built and maintained',
+    line: 'Bespoke tools built for the team, in place of more licences.',
+    summary:
+      'I think a big part of software development’s future is developers building their own tools for the business they work in. A team knows its workflow better than any vendor, and AI-assisted development has made small, focused tools cheap to build. One built around how the team actually works can do the job of several paid licences that each cover only part of it. Alpaca and the SDLC pipeline are two I built for Ford’s frontend team. Both are internal to Ford, so there’s nothing public to link to.',
+    results: 'Team estimate: simple tickets reached QA in about an hour instead of about a day.',
+    tools: [
+      {
+        name: 'Alpaca',
+        summary:
+          'Accessibility as a tracked number, without paying for a commercial reporting product. A web app and Chrome extension on top of the free axe-core engine that keeps a baseline for each page, graphs the trend and traces every failure back to the component that caused it. For simple fixes it opens the branch, pull request and ticket. A person always reviews and merges.',
+      },
+      {
+        name: 'SDLC pipeline',
+        summary:
+          'One guided workflow in place of checks scattered across separate tools. It runs in the browser, built on OpenCode, and takes a developer through standards review, SonarQube, Cycode security checks, code review and an accessibility baseline at their own pace. The rules and agent definitions live in the repository, so they’re reviewed like code.',
+      },
+    ],
+    stack: ['TypeScript', 'Node.js', 'Express', 'axe-core', 'Chrome extensions', 'OpenCode', 'Jira REST API', 'SonarQube', 'Cycode'],
+    image: internalTooling,
+    alt: 'The SDLC pipeline’s ticket view, with Alpaca’s accessibility overview in front: a score out of 100, issues by severity and component, and the score over time. Page and component names are hidden.',
+    brand: { bg: '#1c2024', fg: '#d6e2cf' },
   },
 ];

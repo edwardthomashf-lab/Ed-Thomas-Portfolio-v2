@@ -36,6 +36,19 @@ const titleId = `project-${project.id}-title`;
         <p class="project__summary">{project.summary}</p>
         {project.results && <p class="project__results">{project.results}</p>}
 
+        {
+          project.tools && (
+            <ul class="project__tools">
+              {project.tools.map((tool) => (
+                <li>
+                  <h4 class="project__tool">{tool.name}</h4>
+                  <p>{tool.summary}</p>
+                </li>
+              ))}
+            </ul>
+          )
+        }
+
         <dl class="project__meta">
           <div>
             <dt class="label">Type</dt>
@@ -55,11 +68,17 @@ const titleId = `project-${project.id}-title`;
           </div>
         </dl>
 
-        <a class="project__visit" href={project.url} target="_blank" rel="noopener">
-          <span class="draw">Visit {project.displayUrl}</span>
-          <span aria-hidden="true">↗</span>
-          <span class="visually-hidden">(opens in a new tab)</span>
-        </a>
+        {
+          project.url ? (
+            <a class="project__visit" href={project.url} target="_blank" rel="noopener">
+              <span class="draw">Visit {project.displayUrl}</span>
+              <span aria-hidden="true">↗</span>
+              <span class="visually-hidden">(opens in a new tab)</span>
+            </a>
+          ) : (
+            <p class="project__private label">Internal to Ford · no public link</p>
+          )
+        }
       </div>
     </div>
   </div>
@@ -116,6 +135,10 @@ const titleId = `project-${project.id}-title`;
   }
 
   .project__inner {
+    // The bar's height and the body's padding: the sticky image sits below both.
+    --bar: 48px;
+    --pad: clamp(16px, 2vw, 28px);
+
     display: grid;
     grid-template-rows: auto 1fr;
     min-height: 100%;
@@ -128,7 +151,8 @@ const titleId = `project-${project.id}-title`;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 14px clamp(16px, 2vw, 28px);
+    height: var(--bar);
+    padding: 0 var(--pad);
     background: var(--bg);
     border-bottom: 1px solid var(--rule);
   }
@@ -148,11 +172,21 @@ const titleId = `project-${project.id}-title`;
     display: grid;
     gap: clamp(24px, 3vw, 48px);
     align-content: start;
-    padding: clamp(16px, 2vw, 28px);
+    padding: var(--pad);
 
     @include from($desktop) {
       grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
       align-content: stretch;
+    }
+  }
+
+  // On desktop the image stays put under the bar while the text beside it
+  // scrolls. On phones they stack, so everything scrolls together.
+  .project__media {
+    @include from($desktop) {
+      position: sticky;
+      top: calc(var(--bar) + var(--pad));
+      align-self: start;
     }
   }
 
@@ -179,6 +213,34 @@ const titleId = `project-${project.id}-title`;
     padding-left: 12px;
     border-left: 2px solid var(--accent);
     font-size: var(--text-small);
+    color: var(--fg-muted);
+  }
+
+  .project__tools {
+    display: grid;
+    gap: 18px;
+    padding: 0;
+    list-style: none;
+    font-size: var(--text-small);
+    line-height: 1.45;
+    color: var(--fg-muted);
+
+    li {
+      display: grid;
+      gap: 4px;
+      max-width: 40rem;
+    }
+  }
+
+  .project__tool {
+    font-size: var(--text-meta);
+    font-weight: 500;
+    letter-spacing: var(--tracking-tight);
+    color: var(--fg);
+  }
+
+  .project__private {
+    margin-top: auto;
     color: var(--fg-muted);
   }
 
