@@ -112,7 +112,6 @@ export const projects: Project[] = [
     line: 'Bespoke tools built for the team, in place of more licences.',
     summary:
       'I think a big part of software development’s future is developers building their own tools for the business they work in. A team knows its workflow better than any vendor, and AI-assisted development has made small, focused tools cheap to build. One built around how the team actually works can do the job of several paid licences that each cover only part of it. Alpaca and the SDLC pipeline are two I built for Ford’s frontend team. Both are internal to Ford, so there’s nothing public to link to.',
-    results: 'Team estimate: simple tickets reached QA in about an hour instead of about a day.',
     tools: [
       {
         name: 'Alpaca',
