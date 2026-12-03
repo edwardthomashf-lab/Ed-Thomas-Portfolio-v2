@@ -1,0 +1,113 @@
+<!doctype html>
+<!--
+  The link-preview card (1200×630). `npm run og` renders this with headless
+  Chrome into public/og.png. Edit the copy here, then re-run.
+-->
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      @font-face {
+        font-family: 'General Sans';
+        src: url('../public/fonts/GeneralSans-500.woff2') format('woff2');
+        font-weight: 500;
+      }
+      @font-face {
+        font-family: 'General Sans';
+        src: url('../public/fonts/GeneralSans-300.woff2') format('woff2');
+        font-weight: 300;
+      }
+      @font-face {
+        font-family: 'Geist Mono';
+        src: url('../public/fonts/GeistMono-Variable.woff2') format('woff2-variations');
+        font-weight: 100 900;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+      }
+      html,
+      body {
+        width: 1200px;
+        height: 630px;
+        overflow: hidden;
+      }
+      body {
+        display: grid;
+        grid-template-columns: 1fr 300px;
+        gap: 48px;
+        padding: 56px 64px;
+        background: #f4f3ef;
+        color: #1a1a1a;
+        font-family: 'General Sans', sans-serif;
+      }
+      .text {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+      .label {
+        font-family: 'Geist Mono', monospace;
+        font-size: 17px;
+        letter-spacing: 0.01em;
+        text-transform: uppercase;
+        color: #62615c;
+      }
+      h1 {
+        font-size: 128px;
+        font-weight: 500;
+        line-height: 0.86;
+        letter-spacing: -0.055em;
+        margin-left: -6px;
+      }
+      .meta {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 24px;
+        padding-top: 16px;
+        border-top: 1.5px solid rgb(26 26 26 / 0.15);
+        font-size: 26px;
+        font-weight: 300;
+        line-height: 1.25;
+      }
+      .muted {
+        color: #62615c;
+      }
+      .dot {
+        display: inline-block;
+        width: 12px;
+        height: 12px;
+        margin-right: 10px;
+        border-radius: 50%;
+        background: #0f7b54;
+        vertical-align: 2px;
+      }
+      figure {
+        display: grid;
+        align-content: end;
+        gap: 10px;
+      }
+      img {
+        display: block;
+        width: 300px;
+        height: 375px;
+        object-fit: cover;
+        border-radius: 6px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="text">
+      <p class="label">[ Folio ’26 ] &nbsp; edwardthomas.dev</p>
+      <h1>Edward<br />Thomas</h1>
+      <div class="meta">
+        <p>Senior Frontend Engineer<br /><span class="muted">Design systems &amp; accessibility</span></p>
+        <p><span class="dot"></span>Open to roles<br /><span class="muted">Chelmsford, UK</span></p>
+      </div>
+    </div>
+    <figure>
+      <img src="../src/assets/me/edward.jpg" alt="" />
+      <figcaption class="label">( Fig. 01 ) Edward</figcaption>
+    </figure>
+  </body>
+</html>

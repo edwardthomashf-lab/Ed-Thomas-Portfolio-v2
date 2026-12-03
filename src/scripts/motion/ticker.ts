@@ -1,6 +1,6 @@
 /**
  * One requestAnimationFrame loop for everything that moves: smooth scroll,
- * parallax, the work carousel, the WebGL water and the marquee. Subscribers
+ * parallax, the WebGL water on the work index and the marquee. Subscribers
  * get the frame time, the delta since the last frame, and the scroll velocity
  * (px per frame, smoothed), so effects can react to how fast you scroll.
  */

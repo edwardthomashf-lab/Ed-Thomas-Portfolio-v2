@@ -5,94 +5,100 @@ import ProjectMedia from './ProjectMedia.astro';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
-/**
- * Three copies of the four projects make a seamless loop at any width. Only
- * the first copy is in the tab order and accessibility tree; the copies are
- * decorative but still clickable.
- */
-const SETS = 3;
-// Each card floats at its own size and depth, so the row reads like objects
-// on water rather than a grid.
-const scale = [1, 0.84, 1.08, 0.9];
-const lift = [0, 1, -1, 0.5];
+// Ford leads; the client sites stack beside it at the same height. Each
+// client row is laid out on its <li> with the title as the button (its hit
+// area stretched over the row): Safari can't lay out a <button> as a grid, so
+// a button-wrapped row collapses the thumbnail to nothing there.
+const [lead, ...clients] = projects;
 ---
 
 <section id="work" class="work" aria-labelledby="work-title">
   <div class="section-head" data-speed="1.05">
     <p class="label">( Work )</p>
     <h2 id="work-title" class="section-head__title">Selected live sites</h2>
-    <p class="label section-head__count">Index {pad(1)} — {pad(projects.length)}</p>
+    <p class="label section-head__count">Index {pad(1)}–{pad(projects.length)}</p>
   </div>
 
-  <div class="flow" data-flow>
-    <canvas class="flow__gl" data-flow-gl aria-hidden="true"></canvas>
-    <ul class="flow__track" data-flow-track>
+  <div class="work-index" data-work>
+    <canvas class="work-index__gl" data-work-gl aria-hidden="true"></canvas>
+    <ol class="work-index__list">
+      <li class="lead">
+        <button
+          type="button"
+          class="card card--lead"
+          data-work-card
+          data-open={lead.id}
+          aria-haspopup="dialog"
+          aria-controls={`project-${lead.id}`}
+        >
+          <span class="card__head">
+            <span class="card__title">{lead.title}</span>
+            <span class="card__type">{lead.kind} · {lead.type} · {lead.year}</span>
+            <span class="card__num" aria-hidden="true">{pad(1)}</span>
+          </span>
+          <ProjectMedia
+            project={lead}
+            variant="card"
+            widths={[720, 960, 1280, 1600]}
+            sizes="(min-width: 1024px) 48vw, 92vw"
+          />
+          <span class="card__foot">
+            <span class="card__line">{lead.line}</span>
+            <span class="card__open label" aria-hidden="true">Open <span class="card__plus">+</span></span>
+          </span>
+        </button>
+      </li>
       {
-        Array.from({ length: SETS }, (_, set) =>
-          projects.map((project, i) => {
-            const clone = set > 0;
-            return (
-              <li
-                class="flow__item"
-                data-flow-item
-                data-index={i}
-                data-clone={clone ? '' : undefined}
-                aria-hidden={clone ? 'true' : undefined}
-                style={`--s:${scale[i]};--lift:${lift[i]}`}
-              >
-                <div class="flow__float" data-float>
-                  <button
-                    type="button"
-                    class="card"
-                    data-open={project.id}
-                    tabindex={clone ? -1 : undefined}
-                    aria-haspopup={clone ? undefined : 'dialog'}
-                    aria-controls={clone ? undefined : `project-${project.id}`}
-                  >
-                    <span class="card__head">
-                      <span class="card__title">{project.title}</span>
-                      <span class="card__type">
-                        {project.kind} · {project.type}
-                      </span>
-                      <span class="card__num" aria-hidden="true">
-                        {pad(i + 1)}
-                      </span>
-                    </span>
-                    <ProjectMedia project={project} variant="card" />
-                    <span class="card__foot">
-                      <span class="card__line">{project.line}</span>
-                      <span class="card__open label" aria-hidden="true">
-                        Open <span class="card__plus">+</span>
-                      </span>
-                    </span>
-                  </button>
-                </div>
-              </li>
-            );
-          }),
-        )
+        clients.map((project, i) => (
+          <li class="row" data-work-card>
+            <span class="row__thumb">
+              <ProjectMedia
+                project={project}
+                variant="card"
+                widths={[360, 480, 720]}
+                sizes="(min-width: 1024px) 20vw, (min-width: 720px) 40vw, 38vw"
+              />
+            </span>
+            <span class="row__body">
+              <span class="row__intro">
+                <span class="row__meta label" aria-hidden="true">
+                  <span>{pad(i + 2)}</span>
+                  <span>{project.kind}</span>
+                </span>
+                <button
+                  type="button"
+                  class="card__title row__open"
+                  data-open={project.id}
+                  aria-haspopup="dialog"
+                  aria-controls={`project-${project.id}`}
+                >
+                  {project.title}
+                </button>
+                <span class="card__type">
+                  {project.type} · {project.year}
+                </span>
+              </span>
+              <span class="row__outro">
+                <span class="card__line">{project.line}</span>
+                <span class="card__open label" aria-hidden="true">
+                  Open <span class="card__plus">+</span>
+                </span>
+              </span>
+            </span>
+          </li>
+        ))
       }
-    </ul>
-  </div>
-
-  <div class="flow__meta">
-    <p class="label flow__hint">
-      <span class="flow__hint-motion">( Drag or hover — it flows )</span>
-      <span class="flow__hint-touch">( Swipe — it flows )</span>
-      <span class="flow__hint-static">( Swipe or scroll sideways )</span>
-    </p>
-    <div class="flow__progress" aria-hidden="true"><span data-flow-progress></span></div>
-    <p class="label flow__count" aria-hidden="true"><span data-flow-current>01</span> / {pad(projects.length)}</p>
+    </ol>
   </div>
 
   {projects.map((project, i) => <ProjectDialog project={project} number={pad(i + 1)} />)}
 </section>
 
 <script>
-  import { initFlow } from '../scripts/flow/flow';
+  import { initWork } from '../scripts/flow/work';
   import { initOverlay } from '../scripts/flow/overlay';
 
-  initFlow();
+  initWork();
   initOverlay();
 </script>
 
@@ -132,92 +138,187 @@ const lift = [0, 1, -1, 0.5];
     }
   }
 
-  // The flowing row
-  .flow {
-    --card-w: clamp(250px, 76vw, 340px);
-    --gap: clamp(28px, 4vw, 72px);
+  // The index: Ford across half the width, the three client sites stacked
+  // in the other half so together they stand exactly as tall as Ford.
+  .work-index {
     position: relative;
-    overflow: hidden;
-    padding-block: clamp(48px, 7vw, 110px);
-    touch-action: pan-y;
-    user-select: none;
-    -webkit-user-select: none;
-    cursor: grab;
-
-    @include from($tablet) {
-      --card-w: clamp(300px, 34vw, 520px);
-    }
-
-    @include from($desktop) {
-      --card-w: clamp(320px, 27vw, 520px);
-    }
-
-    &.is-dragging {
-      cursor: grabbing;
-    }
+    margin-inline: var(--margin);
+    padding-top: clamp(24px, 3vw, 44px);
   }
 
-  .flow__gl {
+  .work-index__gl {
     position: absolute;
-    inset: 0;
+    // Room above and below for the surfaces to bow when scrolling.
+    top: -40px;
+    left: 0;
     width: 100%;
-    height: 100%;
+    height: calc(100% + 80px);
     pointer-events: none;
     z-index: 1;
   }
 
-  .flow__track {
+  .work-index__list {
+    @include index-grid;
+    row-gap: 0;
+
+    @include from($desktop) {
+      // Ford spans all three rows; with nothing else setting their height the
+      // rows split its height three ways.
+      grid-template-rows: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .lead,
+  .row {
+    grid-column: 1 / -1;
+  }
+
+  .lead {
+    margin-bottom: clamp(40px, 6vw, 64px);
+
+    @include from($desktop) {
+      grid-column: 1 / span 2;
+      grid-row: 1 / span 3;
+      margin-bottom: 0;
+    }
+  }
+
+  .row {
+    @include from($desktop) {
+      grid-column: 3 / span 2;
+    }
+  }
+
+  .card--lead {
+    height: 100%;
+    gap: 16px;
+
+    .card__title {
+      font-size: var(--text-lead);
+      letter-spacing: var(--tracking-tight);
+      line-height: 1.05;
+    }
+
+    .card__head {
+      row-gap: 6px;
+    }
+
+    .card__line {
+      max-width: 44ch;
+    }
+  }
+
+  .row {
+    position: relative;
+    // Above the water canvas; the title's hit area is positioned against the row.
+    z-index: 2;
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr);
+    gap: 16px var(--gutter);
+    padding-block: 14px;
+    border-top: 1px solid var(--rule);
+
+    @include below($tablet) {
+      grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
+      gap: 14px;
+    }
+
+    @include from($desktop) {
+      &:last-child {
+        padding-bottom: 0;
+      }
+    }
+  }
+
+  // The title is the button; its hit area covers the whole row.
+  .row__open {
+    text-align: left;
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+    }
+
+    &:focus-visible {
+      outline: none;
+
+      &::after {
+        outline: 2px solid var(--focus);
+        outline-offset: 3px;
+        border-radius: 2px;
+      }
+    }
+  }
+
+  .row:hover .card__open,
+  .row:focus-within .card__open {
+    color: var(--fg);
+  }
+
+  .row:hover .card__plus,
+  .row:focus-within .card__plus {
+    transform: rotate(90deg);
+    color: var(--accent-text);
+  }
+
+  .row__thumb {
+    position: relative;
+    display: block;
+
+    // On desktop the row's height comes from Ford, so the screenshot fills
+    // whatever box that leaves rather than setting the height itself.
+    @include from($desktop) {
+      :global(.media) {
+        position: absolute;
+        inset: 0;
+        aspect-ratio: auto;
+      }
+    }
+  }
+
+  .row__body {
+    display: grid;
+    align-content: space-between;
+    gap: 14px;
+    min-width: 0;
+    line-height: 1.25;
+  }
+
+  .row__intro {
+    display: grid;
+    gap: 2px;
+  }
+
+  .row__meta {
     display: flex;
-    align-items: center;
-    gap: var(--gap);
-    width: max-content;
-    padding-inline: var(--margin);
-    will-change: transform;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 8px;
+    color: var(--fg-muted);
   }
 
-  .flow__item {
-    flex: none;
-    width: calc(var(--card-w) * var(--s));
-    // Cards sit at different heights, like things bobbing at different depths.
-    margin-top: calc(var(--lift) * clamp(24px, 4vw, 64px));
+  .row__outro {
+    display: grid;
+    gap: 10px;
+    font-size: var(--text-small);
+    line-height: 1.3;
+
+    .card__line {
+      @include below($tablet) {
+        display: none;
+      }
+    }
   }
 
-  .flow__float {
-    will-change: translate;
+  .row .card__title {
+    font-size: var(--text-meta);
+    letter-spacing: var(--tracking-tight);
   }
 
-  .flow:not(.is-gl) :global(.media--card) {
-    transform: skewX(var(--skew, 0deg));
-  }
-
-  // Without JS, or with Motion off, the row is a plain sideways scroller.
-  :global(html:not(.js)) .flow,
-  :global(html[data-motion='off']) .flow {
-    cursor: auto;
-    user-select: auto;
-
-    .flow__track {
-      overflow-x: auto;
-      width: auto;
-      transform: none !important;
-      scroll-snap-type: x mandatory;
-      scroll-padding-inline: var(--margin);
-      padding-bottom: 18px;
-      scrollbar-width: thin;
-    }
-
-    .flow__item {
-      scroll-snap-align: start;
-      margin-top: 0;
-    }
-
-    .flow__float {
-      translate: none !important;
-    }
-
-    [data-clone] {
-      display: none;
-    }
+  .row .card__type {
+    font-size: var(--text-small);
   }
 
   .card {
@@ -294,75 +395,5 @@ const lift = [0, 1, -1, 0.5];
   .card:focus-visible .card__plus {
     transform: rotate(90deg);
     color: var(--accent-text);
-  }
-
-  .flow__meta {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    align-items: center;
-    gap: 12px var(--gutter);
-    margin-inline: var(--margin);
-
-    @include from($desktop) {
-      grid-template-columns: 1fr 2fr 1fr;
-    }
-  }
-
-  .flow__hint-static,
-  .flow__hint-touch {
-    display: none;
-  }
-
-  @media (hover: none) {
-    :global(html[data-motion='on']) .flow__hint-motion {
-      display: none;
-    }
-
-    :global(html[data-motion='on']) .flow__hint-touch {
-      display: inline;
-    }
-  }
-
-  :global(html[data-motion='off']) .flow__hint-motion {
-    display: none;
-  }
-
-  :global(html[data-motion='off']) .flow__hint-static {
-    display: inline;
-  }
-
-  .flow__progress {
-    grid-column: 1 / -1;
-    grid-row: 2;
-    position: relative;
-    height: 1px;
-    background: var(--rule);
-    overflow: hidden;
-
-    @include from($desktop) {
-      grid-column: 2;
-      grid-row: 1;
-    }
-
-    span {
-      position: absolute;
-      inset: 0 auto 0 0;
-      width: 25%;
-      background: var(--fg);
-      will-change: transform;
-    }
-  }
-
-  .flow__count {
-    text-align: right;
-    font-variant-numeric: tabular-nums;
-  }
-
-  // The progress line and counter follow the drifting row; a static row doesn't need them.
-  :global(html[data-motion='off']) .flow__progress,
-  :global(html[data-motion='off']) .flow__count,
-  :global(html:not(.js)) .flow__progress,
-  :global(html:not(.js)) .flow__count {
-    visibility: hidden;
   }
 </style>

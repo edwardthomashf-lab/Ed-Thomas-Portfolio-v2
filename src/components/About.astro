@@ -37,7 +37,7 @@ const shapes = ['circle', 'square', 'pill', 'diamond'];
 <section id="about" class="about" aria-labelledby="about-title">
   <header class="about__head">
     <h2 id="about-title" class="label">( About )</h2>
-    <p class="label about__span">Edward Thomas, 2016 — Now</p>
+    <p class="label about__span">Edward Thomas, 2016–Now</p>
   </header>
 
   <!-- 1. The statement: words ink in as you scroll; chips pop in beside the words they name. -->
@@ -92,12 +92,10 @@ const shapes = ['circle', 'square', 'pill', 'diamond'];
           <dt class="label stat__label">{stat.label}</dt>
           <dd class="stat__value">
             <span class="visually-hidden">
-              {stat.prefix}
               {stat.value}
               {stat.suffix}
             </span>
             <span class="odo" aria-hidden="true">
-              {stat.prefix && <span class="odo__affix">{stat.prefix}</span>}
               {[...String(stat.value)].map((d, j) => (
                 <span class="odo__digit">
                   <span class="odo__strip" style={`--d:${d};--j:${i + j}`}>
@@ -129,8 +127,17 @@ const shapes = ['circle', 'square', 'pill', 'diamond'];
             <span class="role__title">{row.role}</span>
             <span class="role__line">{row.line}</span>
             <span class="role__org">{row.org}</span>
-            <span class="visually-hidden">
-              {row.summary} Tools: {row.tech.join(', ')}.
+            <span class="role__more">
+              <span class="role__summary">{row.summary}</span>
+              <span class="role__tech">
+                <span class="visually-hidden">Tools: </span>
+                {row.tech.map((t, k) => (
+                  <>
+                    <span class="role__tool">{t}</span>
+                    {k < row.tech.length - 1 && ', '}
+                  </>
+                ))}
+              </span>
             </span>
           </li>
         ))
@@ -591,6 +598,45 @@ const shapes = ['circle', 'square', 'pill', 'diamond'];
       grid-row: 1;
       text-align: right;
     }
+  }
+
+  // Summary and tools. With a mouse the trailing card shows them, so here they
+  // stay for screen readers only; on touch screens they sit in the row.
+  .role__more {
+    grid-column: 2;
+    display: grid;
+    gap: 6px;
+    max-width: 52ch;
+    margin-top: 8px;
+    font-size: var(--text-small);
+    line-height: 1.4;
+    color: var(--fg-muted);
+
+    @include from($tablet) {
+      grid-column: 2 / -1;
+      grid-row: 3;
+    }
+
+    @media (hover: hover) {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+  }
+
+  .role__tool {
+    white-space: nowrap;
+  }
+
+  .role__tech {
+    font-family: var(--font-mono);
+    font-size: var(--text-label);
+    text-transform: uppercase;
+    letter-spacing: 0.01em;
   }
 
   // The card that trails the cursor over the experience rows.

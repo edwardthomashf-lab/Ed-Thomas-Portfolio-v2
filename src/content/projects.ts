@@ -33,11 +33,11 @@ export const projects: Project[] = [
     title: 'Ford Europe',
     kind: 'Employer',
     type: 'Design system',
-    year: '2024 — Now',
+    year: '2024–2026',
     role: 'Library owner',
     line: 'The shared React & AEM components behind Ford’s European sites.',
     summary:
-      'The shared design layer behind Ford’s European homepage and nameplate sites: around thirty reusable React and AEM components across three library repositories, themed through a Figma-to-CDN token pipeline. I own the libraries and review every React change that lands in them.',
+      'The shared design layer behind Ford’s European homepage and nameplate sites: around thirty reusable React and AEM components across three library repositories, themed through a Figma-to-CDN token pipeline. I owned the libraries and reviewed every React change that landed in them.',
     results: 'Accessibility scores observed rising from ~60–70 to ~90–100.',
     stack: ['React', 'TypeScript', 'SCSS', 'AEM', 'Design tokens', 'Storybook', 'Jest', 'axe-core'],
     url: 'https://www.ford.co.uk/',
@@ -51,7 +51,7 @@ export const projects: Project[] = [
     title: 'Hook & Flanker',
     kind: 'Client',
     type: 'Commerce platform',
-    year: '2025 — Now',
+    year: '2025–Now',
     role: 'Design & build, ongoing',
     line: 'Rugby apparel storefront, teamwear configurator and dashboard.',
     summary:

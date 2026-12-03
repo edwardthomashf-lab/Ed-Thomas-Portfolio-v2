@@ -20,7 +20,7 @@ const INTERACTIVE =
   'a, button, label, summary, select, [role="button"], input[type="range"], input[type="radio"], input[type="checkbox"]';
 
 /** Areas where the text glow steps aside. */
-const QUIET = '.flow, .portrait__frame, .project';
+const QUIET = '.work-index__list, .portrait__frame, .project';
 
 // 32×32 shapes, drawn as open strokes. The point (the hotspot) is at 6,6:
 // two straight edges run out from it, like the outline of an arrow with the
@@ -29,8 +29,6 @@ const ARROW = 'M22 10.5 L6 6 L10.5 22';
 // Over links and buttons a second, parallel chevron sits just behind the
 // first, so the arrow reads as doubled.
 const ECHO = 'M24.9 14.55 L10.5 10.5 L14.55 24.9';
-// Drag: two open chevrons back to back, in the same line style.
-const DRAG = 'M10 11 L5 16 L10 21 M22 11 L27 16 L22 21 M5 16 L27 16';
 
 const svg = (body: string) =>
   `<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">${body}</svg>`;
@@ -51,7 +49,6 @@ function paintCursors(): void {
     `<path d="${d}" fill="none" stroke="${accent}" stroke-width="${width}" stroke-linecap="square" stroke-linejoin="miter"/>`;
   root.style.setProperty('--cursor-arrow', asCursor(svg(line(ARROW)), 6, 6));
   root.style.setProperty('--cursor-point', asCursor(svg(line(ECHO) + line(ARROW)), 6, 6));
-  root.style.setProperty('--cursor-drag', asCursor(svg(line(DRAG, 1.75)), 16, 16));
 }
 
 export function initCursor(): void {

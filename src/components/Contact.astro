@@ -30,7 +30,7 @@ const year = new Date().getFullYear();
           </a>
         </li>
         <li>
-          <a class="tap draw" href={site.cvUrl} download>
+          <a class="tap draw" href={site.cvUrl} download={site.cvFileName}>
             CV <span class="muted">(PDF)</span> <span aria-hidden="true">↓</span>
           </a>
         </li>
@@ -51,11 +51,17 @@ const year = new Date().getFullYear();
     </div>
 
     <div class="contact__end">
-      <p class="muted">© {year} {site.name}</p>
+      <p class="muted">© <span data-year>{year}</span> {site.name}</p>
       <a class="tap draw" href="#top">Back to top <span aria-hidden="true">↑</span></a>
     </div>
   </div>
 </footer>
+
+<script>
+  // The page is built once, so set the year when it's viewed.
+  const year = document.querySelector('[data-year]');
+  if (year) year.textContent = String(new Date().getFullYear());
+</script>
 
 <style lang="scss">
   @use '../styles/mq' as *;

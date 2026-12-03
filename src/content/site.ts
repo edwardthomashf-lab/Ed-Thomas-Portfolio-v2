@@ -6,28 +6,30 @@ export const site = {
   name: 'Edward Thomas',
   firstName: 'Edward',
   lastName: 'Thomas',
-  title: 'Edward Thomas — Senior Frontend Engineer',
+  title: 'Edward Thomas | Senior Frontend Engineer',
   description:
     'Senior Frontend Engineer focused on design systems, reusable React component libraries and accessible frontend applications. Based in Chelmsford, open to roles across London and Essex.',
   role: 'Senior Frontend Engineer',
   focus: 'Design systems & accessibility',
   tagline: 'I work on the layer other people build on top of.',
   lede:
-    'Senior Frontend Engineer focused on design systems, reusable React component libraries and accessible frontend applications.',
+    'Ten years at Ford, most recently owning the React component libraries behind its European sites. Outside work I design and build commerce platforms for small brands.',
   location: 'Chelmsford, UK',
   coordinates: '51.74° N, 0.47° E',
   timeZone: 'Europe/London',
   canonicalUrl: 'https://edwardthomas.dev',
-  email: 'edwardandrewthomas1@gmail.com',
+  email: 'hello@edwardthomas.dev',
   githubUrl: 'https://github.com/edwardthomashf-lab',
   linkedinUrl: 'https://www.linkedin.com/in/edwardandrewthomas/',
   cvUrl: '/edward-thomas-cv.pdf',
+  /** The name the CV saves under when downloaded. */
+  cvFileName: 'EdwardThomas_SeniorSoftwareEngineer.pdf',
   folio: 'Folio ’26',
 } as const;
 
 /** The hero's facts row: four short label/value pairs. */
 export const facts = [
-  { label: 'Currently', value: 'Senior Frontend Software Developer, Ford Motor Company' },
+  { label: 'Previously', value: 'Senior Frontend Software Developer, Ford Motor Company (2016–2026)' },
   { label: 'Focus', value: 'Design systems, React component libraries, WCAG 2.2' },
   { label: 'Based', value: 'Chelmsford, Essex. Hybrid across London & Essex' },
   { label: 'Status', value: 'Open to permanent frontend roles', live: true },
@@ -62,31 +64,31 @@ export const about = {
     { chip: 'tokens' },
     'that keep a brand consistent, and the checks',
     { chip: 'check' },
-    'that keep it all accessible. At Ford',
+    'that keep it all accessible. Ten years at Ford,',
     { chip: 'ford' },
-    'by day, and for clients',
+    'and now for clients',
     { chip: 'clients' },
     'who need the whole platform.',
   ] as Segment[],
   stats: [
     { value: 10, suffix: '+', label: 'Years at Ford, across four disciplines' },
-    { value: 30, prefix: '~', label: 'Reusable React & AEM components in the library' },
-    { value: 3, label: 'Shared library repositories I own and review' },
+    { value: 30, suffix: '+', label: 'Reusable React & AEM components in the library' },
+    { value: 3, label: 'Shared library repositories I owned and reviewed' },
     { value: 2, label: 'Apprentices mentored to take the work on' },
   ],
   experienceNote: 'Ten years, four disciplines. First Class degree, earned through a degree apprenticeship.',
   experience: [
     {
-      period: '2025 — Now',
+      period: '2025–2026',
       role: 'Senior Frontend Software Developer',
       org: 'Ford Motor Company',
-      line: 'Owns Ford Europe’s React component libraries',
+      line: 'Owned Ford Europe’s React component libraries',
       summary:
-        'Own the React libraries behind Ford’s European sites and sign off every React change. Champion tokenisation across teams and mentor two apprentices.',
+        'Owned the React libraries behind Ford’s European sites and signed off every React change. Championed tokenisation across teams and mentored two apprentices.',
       tech: ['React', 'TypeScript', 'SCSS', 'AEM', 'Design tokens', 'Storybook'],
     },
     {
-      period: '2024 — 2025',
+      period: '2024–2025',
       role: 'Frontend Software Developer',
       org: 'Ford Motor Company',
       line: 'Theming, the token pipeline and three internal tools',
@@ -95,7 +97,7 @@ export const about = {
       tech: ['TypeScript', 'AEM', 'Jest', 'axe-core', 'Visual regression'],
     },
     {
-      period: '2020 — 2023',
+      period: '2020–2023',
       role: 'Project Manager / IT Lead',
       org: 'Ford Motor Company',
       line: 'IT delivery across the vehicle test labs',
@@ -104,7 +106,7 @@ export const about = {
       tech: ['Delivery', 'Infrastructure', 'Stakeholders'],
     },
     {
-      period: '2018 — 2020',
+      period: '2018–2020',
       role: 'Backend Java Developer',
       org: 'Ford Motor Company',
       line: 'Production Java, and a First Class degree',
@@ -113,7 +115,7 @@ export const about = {
       tech: ['Java', 'Spring', 'SQL'],
     },
     {
-      period: '2016 — 2018',
+      period: '2016–2018',
       role: 'Operations Analyst',
       org: 'Ford Motor Company',
       line: 'Joined at eighteen, on a degree apprenticeship',

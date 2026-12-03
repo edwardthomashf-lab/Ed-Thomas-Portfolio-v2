@@ -1,8 +1,6 @@
 ---
 import '../styles/global.scss';
 import { site } from '../content/site';
-import portrait from '../assets/me/edward.jpg';
-import { getImage } from 'astro:assets';
 
 interface Props {
   title?: string;
@@ -11,7 +9,6 @@ interface Props {
 
 const { title = site.title, description = site.description } = Astro.props;
 const canonical = new URL(Astro.url.pathname, site.canonicalUrl).toString();
-const ogImage = await getImage({ src: portrait, width: 800, format: 'jpg' });
 ---
 
 <!doctype html>
@@ -25,13 +22,17 @@ const ogImage = await getImage({ src: portrait, width: 800, format: 'jpg' });
     <meta name="theme-color" content="#f4f3ef" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#0e0e0e" media="(prefers-color-scheme: dark)" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
-    <meta property="og:image" content={new URL(ogImage.src, site.canonicalUrl).toString()} />
-    <meta name="twitter:card" content="summary" />
+    <meta property="og:image" content={new URL('/og.png', site.canonicalUrl).toString()} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={`${site.name}, ${site.role}`} />
+    <meta name="twitter:card" content="summary_large_image" />
 
     <link rel="preload" href="/fonts/GeneralSans-500.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/GeneralSans-400.woff2" as="font" type="font/woff2" crossorigin />
@@ -63,6 +64,9 @@ const ogImage = await getImage({ src: portrait, width: 800, format: 'jpg' });
           if (s.ink) d.style.setProperty('--pick-fg', s.ink);
           if (s.muted) d.style.setProperty('--pick-muted', s.muted);
         }
+        // The browser bar follows the chosen theme, not just the OS setting.
+        const bar = theme === 'custom' ? s.pick : theme === 'dark' ? '#0e0e0e' : '#f4f3ef';
+        document.querySelectorAll('meta[name="theme-color"]').forEach((m) => (m.content = bar));
         d.dataset.motion = s.motion || (mm('(prefers-reduced-motion: reduce)') ? 'off' : 'on');
         d.dataset.images = s.images === 'off' ? 'off' : 'on';
       })();

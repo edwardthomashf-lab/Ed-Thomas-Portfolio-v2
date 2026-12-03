@@ -340,10 +340,6 @@ html.has-cursor :is(input:not([type='range']):not([type='radio']):not([type='che
   cursor: text;
 }
 
-html.has-cursor .flow {
-  cursor: var(--cursor-drag), grab;
-}
-
 .cursor-tint,
 .cursor-halo {
   position: fixed;

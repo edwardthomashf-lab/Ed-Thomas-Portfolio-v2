@@ -1,4 +1,4 @@
-import { motionOn, onFrame } from './motion/ticker';
+import { currentScroll, motionOn, onFrame } from './motion/ticker';
 import { scrollToElement } from './motion/smooth';
 
 /**
@@ -21,12 +21,32 @@ export function initAbout(): void {
   const pieces = statement ? [...statement.querySelectorAll<HTMLElement>('.w, .chip')] : [];
   const last = new Float32Array(pieces.length).fill(-1);
 
+  // The statement's place in the page, measured when layout changes rather
+  // than every frame (a read straight after the other effects' writes would
+  // force a layout on each frame).
+  let inkTop = 0;
+  let inkHeight = 0;
+  function measureInk() {
+    if (!statement) return;
+    let y = 0;
+    for (let node: HTMLElement | null = statement; node; node = node.offsetParent as HTMLElement | null) {
+      y += node.offsetTop;
+    }
+    inkTop = y;
+    inkHeight = statement.offsetHeight;
+  }
+  if (statement) {
+    measureInk();
+    new ResizeObserver(measureInk).observe(document.body);
+    document.fonts?.ready.then(measureInk);
+  }
+
   function ink(vh: number) {
     if (!statement) return;
-    const r = statement.getBoundingClientRect();
-    if (r.bottom < -vh || r.top > vh * 2) return;
+    const top = inkTop - currentScroll();
+    if (top + inkHeight < -vh || top > vh * 2) return;
     // 0 as the statement's top reaches 85% of the screen, 1 as its bottom passes 45%.
-    const p = (vh * 0.85 - r.top) / (r.height + vh * 0.4);
+    const p = (vh * 0.85 - top) / (inkHeight + vh * 0.4);
     const lit = p * pieces.length * 1.08;
     pieces.forEach((el, i) => {
       const v = Math.max(0, Math.min(1, lit - i));
@@ -64,6 +84,8 @@ export function initAbout(): void {
   let target = { x: 0, y: 0 };
   const pos = { x: 0, y: 0 };
   let peeking = false;
+  let peekW = 0;
+  let peekH = 0;
 
   if (roles && peek && matchMedia('(hover: hover)').matches) {
     roles.querySelectorAll<HTMLElement>('[data-role]').forEach((row) => {
@@ -76,6 +98,9 @@ export function initAbout(): void {
         }
         peeking = true;
         peek.classList.add('is-on');
+        // Size it once per row, not every frame.
+        peekW = peek.offsetWidth;
+        peekH = peek.offsetHeight;
       });
     });
     roles.addEventListener('pointermove', (e) => (target = { x: e.clientX, y: e.clientY }));
@@ -90,8 +115,8 @@ export function initAbout(): void {
     const k = motionOn() ? Math.min(1, 0.16 * dt) : 1;
     pos.x += (target.x - pos.x) * k;
     pos.y += (target.y - pos.y) * k;
-    const w = peek.offsetWidth;
-    const h = peek.offsetHeight;
+    const w = peekW;
+    const h = peekH;
     // Sit below-right of the cursor, flipping at the screen edges.
     const x = pos.x + 24 + w > innerWidth ? pos.x - w - 24 : pos.x + 24;
     const y = pos.y + 24 + h > innerHeight - 50 ? pos.y - h - 16 : pos.y + 24;
@@ -118,8 +143,17 @@ export function initAbout(): void {
     slow: 1,
     scale: 1,
     hover: false,
+    onScreen: false,
     anim: null as Tween | null,
   }));
+  // Lines off screen don't glide (and nothing is measured per frame to know it).
+  const rowSeen = new IntersectionObserver((entries) =>
+    entries.forEach((e) => {
+      const r = rows.find((row) => row.row === e.target);
+      if (r) r.onScreen = e.isIntersecting;
+    }),
+  );
+  rows.forEach((r) => rowSeen.observe(r.row));
   const measureRows = () => rows.forEach((r) => (r.width = r.inner.scrollWidth / 2));
   rows.forEach((r) => {
     r.row.addEventListener('pointerenter', () => (r.hover = true));
@@ -203,8 +237,7 @@ export function initAbout(): void {
       } else if (active) {
         continue; // holding on the selected category
       } else {
-        const rect = r.row.getBoundingClientRect();
-        if (rect.bottom < 0 || rect.top > innerHeight) continue;
+        if (!r.onScreen) continue;
         r.slow += ((r.hover ? 0.2 : 1) - r.slow) * Math.min(1, 0.08 * dt);
         r.x = wrapX(r.x + r.dir * 0.55 * r.slow * dt, r.width);
       }

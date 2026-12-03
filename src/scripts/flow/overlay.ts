@@ -10,7 +10,9 @@ const NAME = 'project-media';
 const root = document.documentElement;
 
 const canMorph = () => 'startViewTransition' in document && motionOn();
-const mediaIn = (el: Element | null) => el?.querySelector<HTMLElement>('[data-media]') ?? null;
+// A client row's button is its title, so look for the screenshot across the whole card.
+const mediaIn = (el: Element | null) =>
+  (el?.closest('[data-work-card]') ?? el)?.querySelector<HTMLElement>('[data-media]') ?? null;
 
 function isOnScreen(el: HTMLElement): boolean {
   const r = el.getBoundingClientRect();

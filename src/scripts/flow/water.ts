@@ -1,12 +1,14 @@
 /**
  * The water: a small WebGL2 layer that redraws each project thumbnail as a
  * liquid surface. The DOM cards stay in charge of layout, focus and clicks;
- * every frame this reads their rectangles and draws a textured, subdivided
- * plane in the same place.
+ * every frame the work index hands over their rectangles and this draws a
+ * textured, subdivided plane in the same place.
  *
  * - The surface always moves a little (layered sine swell).
- * - Fast scrolling or dragging bows the plane against its direction of travel
- *   and splits the colour channels, like a sheet pulled through water.
+ * - Fast page scrolling bows the plane against the scroll and splits the
+ *   colour channels, like a sheet pulled through water.
+ * - Each image is cropped like `object-fit: cover; object-position: top`, so
+ *   it matches the DOM image whatever shape the card is.
  * - The cursor is a light hanging just above the surface. Its reflection
  *   (a specular highlight off the rippled normals) and a soft pool of light
  *   fall across every nearby card; the hovered card also ripples outward from
@@ -17,7 +19,7 @@ const VERT = /* glsl */ `#version 300 es
 in vec2 aPos;
 uniform vec4 uRect;     // x, y, w, h in CSS px, canvas space, y down
 uniform vec2 uView;     // canvas size in CSS px
-uniform float uVel;     // -1..1, normalised travel speed
+uniform float uVel;     // -1..1, normalised scroll speed, positive scrolling down
 uniform float uTime;
 uniform float uSeed;
 out vec2 vUv;
@@ -25,11 +27,11 @@ out vec2 vUv;
 void main() {
   vec2 p = aPos;
   vec2 px = uRect.xy + p * uRect.zw;
-  // Bow against the direction of travel: the middle lags the edges.
-  float bow = sin(p.y * 3.14159);
-  px.x += uVel * bow * uRect.z * 0.0225;
+  // Bow against the scroll: the middle lags behind the edges.
+  float bow = sin(p.x * 3.14159);
+  px.y += uVel * bow * uRect.w * 0.0175;
   // A slow swell across the surface.
-  px.y += sin(p.x * 3.2 + uTime * 0.9 + uSeed) * uRect.w * 0.003;
+  px.y += sin(p.x * 3.2 + uTime * 0.9 + uSeed) * uRect.w * 0.0015;
   vUv = vec2(p.x, 1.0 - p.y);
   vec2 clip = px / uView * 2.0 - 1.0;
   gl_Position = vec4(clip.x, -clip.y, 0.0, 1.0);
@@ -40,6 +42,7 @@ precision highp float;
 in vec2 vUv;
 uniform sampler2D uTex;
 uniform vec2 uSize;     // card size in CSS px
+uniform vec2 uCrop;     // the share of the texture that shows, per axis (cover fit)
 uniform vec2 uMouse;    // cursor in this card's space, 0..1, y down (may be outside)
 uniform float uLight;   // 0..1: the cursor is over the row
 uniform float uHover;   // 0..1: the cursor is over this card
@@ -92,24 +95,26 @@ void main() {
   float speed = abs(uVel);
 
   // Refraction: a gentle swell at rest, stronger when moving or touched.
-  vec2 off = g * (0.00011 + speed * 0.00055) + rip * 0.0017 * uHover;
+  vec2 off = g * (0.000055 + speed * 0.000275) + rip * 0.00085 * uHover;
   off.y = -off.y;                                   // back to texture space
 
-  vec2 split = vec2(uVel * 0.0025, 0.0);
-  vec2 uv = vUv + off;
+  vec2 split = vec2(0.0, uVel * 0.0015);
+  // Cover fit: centred across, pinned to the top.
+  vec2 base = vec2(0.5 + (vUv.x - 0.5) * uCrop.x, 1.0 - (1.0 - vUv.y) * uCrop.y);
+  vec2 uv = base + off;
   vec3 col;
   col.r = texture(uTex, uv + split).r;
   col.g = texture(uTex, uv).g;
   col.b = texture(uTex, uv - split).b;
 
   // The surface normal from the waves (ripples only where the cursor is).
-  vec3 n = normalize(vec3(-(g * 0.011 + rip * 0.045 * uHover), 1.0));
+  vec3 n = normalize(vec3(-(g * 0.0055 + rip * 0.0225 * uHover), 1.0));
   vec3 warm = vec3(1.0, 0.975, 0.93);
 
   // Ambient sky light from the top left: soft glints riding the swell.
   vec3 sky = normalize(vec3(-0.55, -0.7, 0.9));
   float sheen = pow(max(reflect(-sky, n).z, 0.0), 26.0);
-  col += warm * sheen * 0.025;
+  col += warm * sheen * 0.0125;
 
   // The cursor is a lamp just above the water.
   float d = distance(p, m);
@@ -117,10 +122,10 @@ void main() {
   float spec = pow(max(reflect(-toLight, n).z, 0.0), 48.0);
   float pool = exp(-d * d * 7.0);
   float reach = uLight * (0.3 + 0.7 * uHover) * exp(-d * 1.1);
-  col += warm * spec * 0.42 * reach;
-  col += warm * pool * 0.13 * reach;
+  col += warm * spec * 0.21 * reach;
+  col += warm * pool * 0.065 * reach;
   // The far side falls slightly into shadow so the light reads as directional.
-  col *= 1.0 - (1.0 - pool) * 0.04 * reach * (1.0 + uDark);
+  col *= 1.0 - (1.0 - pool) * 0.02 * reach * (1.0 + uDark);
 
   // Rounded corners, antialiased in pixel space.
   vec2 px = (suv - 0.5) * uSize;
@@ -132,6 +137,14 @@ void main() {
 export interface WaterItem {
   /** The DOM thumbnail this plane mirrors. */
   el: HTMLElement;
+  /**
+   * Where the thumbnail sits on the canvas this frame, in CSS px. The flow
+   * works this out from cached layout, so drawing never has to read the DOM.
+   */
+  x: number;
+  y: number;
+  w: number;
+  h: number;
   /** Index into the texture list (the project). */
   tex: number;
   /** 0..1, eased hover amount for this card. */
@@ -164,6 +177,8 @@ export class Water {
   private vao: WebGLVertexArrayObject;
   private count: number;
   private textures: (WebGLTexture | null)[] = [];
+  /** Width over height of each texture's source image. */
+  private aspects: number[] = [];
   private u: Record<string, WebGLUniformLocation | null> = {};
   private width = 0;
   private height = 0;
@@ -183,7 +198,7 @@ export class Water {
       throw new Error(gl.getProgramInfoLog(program) ?? 'link error');
     }
     this.program = program;
-    for (const name of ['uRect', 'uView', 'uVel', 'uTime', 'uSeed', 'uTex', 'uSize', 'uMouse', 'uLight', 'uHover', 'uRadius', 'uDark']) {
+    for (const name of ['uRect', 'uView', 'uVel', 'uTime', 'uSeed', 'uTex', 'uSize', 'uCrop', 'uMouse', 'uLight', 'uHover', 'uRadius', 'uDark']) {
       this.u[name] = gl.getUniformLocation(program, name);
     }
 
@@ -221,7 +236,7 @@ export class Water {
     return Boolean(this.textures[i]);
   }
 
-  setTexture(i: number, image: TexImageSource): void {
+  setTexture(i: number, image: HTMLImageElement): void {
     const gl = this.gl;
     const tex = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, tex);
@@ -233,6 +248,7 @@ export class Water {
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     this.textures[i] = tex;
+    this.aspects[i] = image.naturalWidth / image.naturalHeight || 1.6;
   }
 
   resize(): void {
@@ -253,7 +269,6 @@ export class Water {
   render(items: WaterItem[], frame: WaterFrame): void {
     if (this.lost) return;
     const gl = this.gl;
-    const origin = this.canvas.getBoundingClientRect();
     this.clear();
     gl.useProgram(this.program);
     gl.bindVertexArray(this.vao);
@@ -269,19 +284,20 @@ export class Water {
     for (const item of items) {
       const tex = this.textures[item.tex];
       if (!tex) continue;
-      const r = item.el.getBoundingClientRect();
-      const x = r.left - origin.left;
-      const y = r.top - origin.top;
-      // Cull planes that are fully off the canvas (with room for the bow).
-      if (x + r.width < -80 || x > this.width + 80) continue;
+      const { x, y, w, h } = item;
+      // Cull planes that are fully off the canvas.
+      if (x + w < 0 || x > this.width || y + h < -80 || y > this.height + 80) continue;
 
       gl.bindTexture(gl.TEXTURE_2D, tex);
-      gl.uniform4f(this.u.uRect, x, y, r.width, r.height);
-      gl.uniform2f(this.u.uSize, r.width, r.height);
+      gl.uniform4f(this.u.uRect, x, y, w, h);
+      gl.uniform2f(this.u.uSize, w, h);
+      const box = w / h;
+      const img = this.aspects[item.tex];
+      gl.uniform2f(this.u.uCrop, box < img ? box / img : 1, box > img ? img / box : 1);
       gl.uniform1f(this.u.uSeed, item.seed);
       gl.uniform1f(this.u.uHover, item.hover);
       const p = frame.pointer;
-      gl.uniform2f(this.u.uMouse, p ? (p.x - x) / r.width : -4, p ? (p.y - y) / r.height : -4);
+      gl.uniform2f(this.u.uMouse, p ? (p.x - x) / w : -4, p ? (p.y - y) / h : -4);
       gl.drawArrays(gl.TRIANGLES, 0, this.count);
     }
   }

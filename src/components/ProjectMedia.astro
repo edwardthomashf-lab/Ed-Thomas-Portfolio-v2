@@ -6,9 +6,12 @@ interface Props {
   project: Project;
   /** `card` sits in the index; `dialog` is the larger overlay copy. */
   variant: 'card' | 'dialog';
+  /** Overrides for cards shown larger or smaller than the default. */
+  sizes?: string;
+  widths?: number[];
 }
 
-const { project, variant } = Astro.props;
+const { project, variant, sizes, widths } = Astro.props;
 // In the index the card's text names the project, so its media is decorative.
 const isCard = variant === 'card';
 ---
@@ -17,10 +20,9 @@ const isCard = variant === 'card';
   <Picture
     src={project.image}
     formats={['avif', 'webp']}
-    widths={isCard ? [480, 720, 960] : [800, 1200, 1600]}
-    sizes={isCard
-      ? '(min-width: 1024px) 30vw, (min-width: 720px) 36vw, 80vw'
-      : '(min-width: 1024px) 62vw, 92vw'}
+    widths={widths ?? (isCard ? [480, 720, 960] : [800, 1200, 1600])}
+    sizes={sizes ??
+      (isCard ? '(min-width: 1024px) 30vw, (min-width: 720px) 36vw, 80vw' : '(min-width: 1024px) 62vw, 92vw')}
     alt={isCard ? '' : project.alt}
     class="media-img media__img"
     loading="lazy"
@@ -65,8 +67,8 @@ const isCard = variant === 'card';
       background:
         radial-gradient(
           circle at var(--mx, 50%) var(--my, 30%),
-          rgb(255 255 255 / 0.28),
-          rgb(255 255 255 / 0.06) 28%,
+          rgb(255 255 255 / 0.14),
+          rgb(255 255 255 / 0.03) 28%,
           transparent 55%
         );
       mix-blend-mode: soft-light;
