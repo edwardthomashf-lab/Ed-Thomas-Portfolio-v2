@@ -45,6 +45,55 @@ export const capabilityCategories: { id: CapabilityCategory; label: string }[] =
   { id: 'delivery', label: 'Delivery & AI' },
 ];
 
+export interface Capability {
+  name: string;
+  cat: CapabilityCategory;
+  tech?: boolean;
+}
+
+/**
+ * Four marquee lines. Every line holds a small group from each category,
+ * always in the same order, so selecting a category can slide each line to
+ * put its group in the middle of the screen: all six matches visible at once.
+ *
+ * `tech` marks the actual technologies (languages, frameworks, tools), as
+ * opposed to practices and standards; About counts them for its stats.
+ */
+export const capabilities: Capability[][] = [
+  [
+    { name: 'TypeScript', cat: 'frontend', tech: true },
+    { name: 'React', cat: 'frontend', tech: true },
+    { name: 'Design tokens', cat: 'systems' },
+    { name: 'Figma', cat: 'systems', tech: true },
+    { name: 'WCAG 2.2', cat: 'quality' },
+    { name: 'Netlify', cat: 'delivery', tech: true },
+  ],
+  [
+    { name: 'Next.js', cat: 'frontend', tech: true },
+    { name: 'Component APIs', cat: 'systems' },
+    { name: 'AEM', cat: 'systems', tech: true },
+    { name: 'ARIA', cat: 'quality' },
+    { name: 'Playwright', cat: 'quality', tech: true },
+    { name: 'Stripe', cat: 'delivery', tech: true },
+  ],
+  [
+    { name: 'Astro', cat: 'frontend', tech: true },
+    { name: 'Storybook', cat: 'systems', tech: true },
+    { name: 'axe-core', cat: 'quality', tech: true },
+    { name: 'Jest & Vitest', cat: 'quality', tech: true },
+    { name: 'CI/CD', cat: 'delivery' },
+    { name: 'Jira', cat: 'delivery', tech: true },
+  ],
+  [
+    { name: 'SCSS & modern CSS', cat: 'frontend', tech: true },
+    { name: 'Web Components', cat: 'frontend', tech: true },
+    { name: 'Theming', cat: 'systems' },
+    { name: 'Visual regression', cat: 'quality' },
+    { name: 'Node.js', cat: 'delivery', tech: true },
+    { name: 'AI-assisted delivery', cat: 'delivery' },
+  ],
+];
+
 /** A chip that sits inline in the About statement: a live, tiny artefact of the work. */
 export type Chip = 'portrait' | 'component' | 'tokens' | 'check' | 'ford' | 'clients';
 export type Segment = string | { chip: Chip };
@@ -74,7 +123,7 @@ export const about = {
     { value: 10, suffix: '+', label: 'Years at Ford, across four disciplines' },
     { value: 30, suffix: '+', label: 'Reusable React & AEM components in the library' },
     { value: 3, label: 'Shared library repositories I owned and reviewed' },
-    { value: 2, label: 'Apprentices mentored to take the work on' },
+    { value: capabilities.flat().filter((c) => c.tech).length, label: 'Technologies worked with' },
   ],
   experienceNote: 'Ten years, four disciplines. First Class degree, earned through a degree apprenticeship.',
   experience: [
@@ -129,45 +178,7 @@ export const about = {
     'Agents assist. People approve.',
     'Leave the layer easier to build on than you found it.',
   ],
-  /**
-   * Four marquee lines. Every line holds a small group from each category,
-   * always in the same order, so selecting a category can slide each line to
-   * put its group in the middle of the screen: all six matches visible at once.
-   */
-  capabilities: [
-    [
-      { name: 'TypeScript', cat: 'frontend' },
-      { name: 'React', cat: 'frontend' },
-      { name: 'Design tokens', cat: 'systems' },
-      { name: 'Figma', cat: 'systems' },
-      { name: 'WCAG 2.2', cat: 'quality' },
-      { name: 'Netlify', cat: 'delivery' },
-    ],
-    [
-      { name: 'Next.js', cat: 'frontend' },
-      { name: 'Component APIs', cat: 'systems' },
-      { name: 'AEM', cat: 'systems' },
-      { name: 'ARIA', cat: 'quality' },
-      { name: 'Playwright', cat: 'quality' },
-      { name: 'Stripe', cat: 'delivery' },
-    ],
-    [
-      { name: 'Astro', cat: 'frontend' },
-      { name: 'Storybook', cat: 'systems' },
-      { name: 'axe-core', cat: 'quality' },
-      { name: 'Jest & Vitest', cat: 'quality' },
-      { name: 'CI/CD', cat: 'delivery' },
-      { name: 'Jira', cat: 'delivery' },
-    ],
-    [
-      { name: 'SCSS & modern CSS', cat: 'frontend' },
-      { name: 'Web Components', cat: 'frontend' },
-      { name: 'Theming', cat: 'systems' },
-      { name: 'Visual regression', cat: 'quality' },
-      { name: 'Node.js', cat: 'delivery' },
-      { name: 'AI-assisted delivery', cat: 'delivery' },
-    ],
-  ] as { name: string; cat: CapabilityCategory }[][],
+  capabilities,
 };
 
 export const contact = {
