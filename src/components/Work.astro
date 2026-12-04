@@ -15,9 +15,8 @@ const [lead, ...clients] = projects;
 
 <section id="work" class="work" aria-labelledby="work-title">
   <div class="section-head" data-speed="1.05">
-    <p class="label">( Work )</p>
-    <h2 id="work-title" class="section-head__title">Selected work</h2>
-    <p class="label section-head__count">Index {pad(1)}–{pad(projects.length)}</p>
+    <h2 id="work-title" class="label">( Work )</h2>
+    <p class="label">Index {pad(1)}–{pad(projects.length)}</p>
   </div>
 
   <div class="work-index" data-work>
@@ -111,31 +110,15 @@ const [lead, ...clients] = projects;
   }
 
   .section-head {
-    @include index-grid;
-    align-items: baseline;
-    row-gap: 6px;
+    display: flex;
+    justify-content: space-between;
     margin-inline: var(--margin);
     padding-top: 10px;
     margin-bottom: clamp(16px, 2vw, 28px);
     border-top: 1px solid var(--rule);
-  }
 
-  .section-head__title {
-    font-size: var(--text-lead);
-    letter-spacing: var(--tracking-tight);
-    line-height: 1;
-
-    @include from($desktop) {
-      grid-column: 2 / span 2;
-    }
-  }
-
-  .section-head__count {
-    display: none;
-
-    @include from($desktop) {
-      display: block;
-      text-align: right;
+    h2 {
+      font-weight: 400;
     }
   }
 

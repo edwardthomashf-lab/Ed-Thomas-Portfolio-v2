@@ -29,9 +29,9 @@ void main() {
   vec2 px = uRect.xy + p * uRect.zw;
   // Bow against the scroll: the middle lags behind the edges.
   float bow = sin(p.x * 3.14159);
-  px.y += uVel * bow * uRect.w * 0.0175;
+  px.y += uVel * bow * uRect.w * 0.00875;
   // A slow swell across the surface.
-  px.y += sin(p.x * 3.2 + uTime * 0.9 + uSeed) * uRect.w * 0.0015;
+  px.y += sin(p.x * 3.2 + uTime * 0.9 + uSeed) * uRect.w * 0.00075;
   vUv = vec2(p.x, 1.0 - p.y);
   vec2 clip = px / uView * 2.0 - 1.0;
   gl_Position = vec4(clip.x, -clip.y, 0.0, 1.0);
@@ -95,10 +95,10 @@ void main() {
   float speed = abs(uVel);
 
   // Refraction: a gentle swell at rest, stronger when moving or touched.
-  vec2 off = g * (0.000055 + speed * 0.000275) + rip * 0.00085 * uHover;
+  vec2 off = g * (0.0000275 + speed * 0.0001375) + rip * 0.000425 * uHover;
   off.y = -off.y;                                   // back to texture space
 
-  vec2 split = vec2(0.0, uVel * 0.0015);
+  vec2 split = vec2(0.0, uVel * 0.00075);
   // Cover fit: centred across, pinned to the top.
   vec2 base = vec2(0.5 + (vUv.x - 0.5) * uCrop.x, 1.0 - (1.0 - vUv.y) * uCrop.y);
   vec2 uv = base + off;
@@ -108,13 +108,13 @@ void main() {
   col.b = texture(uTex, uv - split).b;
 
   // The surface normal from the waves (ripples only where the cursor is).
-  vec3 n = normalize(vec3(-(g * 0.0055 + rip * 0.0225 * uHover), 1.0));
+  vec3 n = normalize(vec3(-(g * 0.00275 + rip * 0.01125 * uHover), 1.0));
   vec3 warm = vec3(1.0, 0.975, 0.93);
 
   // Ambient sky light from the top left: soft glints riding the swell.
   vec3 sky = normalize(vec3(-0.55, -0.7, 0.9));
   float sheen = pow(max(reflect(-sky, n).z, 0.0), 26.0);
-  col += warm * sheen * 0.0125;
+  col += warm * sheen * 0.00625;
 
   // The cursor is a lamp just above the water.
   float d = distance(p, m);
@@ -122,10 +122,10 @@ void main() {
   float spec = pow(max(reflect(-toLight, n).z, 0.0), 48.0);
   float pool = exp(-d * d * 7.0);
   float reach = uLight * (0.3 + 0.7 * uHover) * exp(-d * 1.1);
-  col += warm * spec * 0.21 * reach;
-  col += warm * pool * 0.065 * reach;
+  col += warm * spec * 0.105 * reach;
+  col += warm * pool * 0.0325 * reach;
   // The far side falls slightly into shadow so the light reads as directional.
-  col *= 1.0 - (1.0 - pool) * 0.02 * reach * (1.0 + uDark);
+  col *= 1.0 - (1.0 - pool) * 0.01 * reach * (1.0 + uDark);
 
   // Rounded corners, antialiased in pixel space.
   vec2 px = (suv - 0.5) * uSize;
